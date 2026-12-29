@@ -4,7 +4,9 @@ DabbiDabb má MCP server `dabbidabb-mcp`. Běží přes standardní vstup a výs
 
 Příklady počítají s programem v `C:\DabbiDabb` a Golemem v `C:\Golem`, cesty změň podle sebe.
 
-## Připojení ke Golemovi
+## Ruční připojení ke Golemovi
+
+Potřebuješ ho jen u starší verze Golema nebo při vývoji. Jinak použij [obchod s moduly](#obchod-s-moduly).
 
 1. V programu proběhla instalace nebo `uv sync` ([návod, část 1](07-navod.md#1-příprava-počítače)).
 2. Do `config\mcp.local.json` ve složce Golema přidej server:
@@ -63,9 +65,11 @@ návratu modelu.
 
 ### Obchod s moduly
 
-V obchodě s moduly zatím není. Přidá se do `config/modules.toml` stejně jako Transcripta: adresa, velikost a SHA-256
-balíčku, krok `uv sync`, složka `skills` a část `[dabbidabb.mcp]`. Uživatel pak jen klikne na instalaci. Je to práce pro
-[F6](11-roadmapa.md).
+Novější Golem (po verzi 1.5.1) nainstaluje DabbiDabb sám: **Moduly → DabbiDabb → Nainstalovat**, nebo `golem module install dabbidabb`.
+Stáhne program, engine, modely pro čtení i dabing a ffmpeg do `data\modules`, do systému nic nepřidá. Cesty a půjčování
+karty zapíše příkazem `dabbidabb nastav` do `config.golem.toml`; vlastní volby patří do `config.toml`, ten má přednost.
+Hlasy a výsledky jsou v `data\dabbidabb` ve složce Golema a odebrání modulu přežijí. Příkaz pro souhlas dostaneš od Golema
+celý, stačí ho vložit do terminálu.
 
 ## Připojení ke Claude Code
 

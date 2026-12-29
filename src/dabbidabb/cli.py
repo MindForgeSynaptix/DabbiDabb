@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 
 from dabbidabb import analyze, audio, catalog, engine, speech, voices
-from dabbidabb.config import Settings, load_settings
+from dabbidabb.config import Settings, command, connect_golem, load_settings
 from dabbidabb.errors import DabbiError
 from dabbidabb.prosody import KINDS, chunks, plan
 
@@ -51,7 +51,7 @@ def cmd_download(s: Settings, a: argparse.Namespace) -> None:
     want = list(dict.fromkeys(want))
     unknown = [w for w in want if w != "engine" and w not in catalog.models()]
     if unknown:
-        raise DabbiError("UNKNOWN_MODEL", f"Neznám: {', '.join(unknown)}.", "Seznam vypíše: uv run dabbidabb stav")
+        raise DabbiError("UNKNOWN_MODEL", f"Neznám: {', '.join(unknown)}.", f"Seznam vypíše: {command('stav')}")
     todo = [w for w in want if (not s.engine.exe.is_file() if w == "engine" else not catalog.models()[w].installed(s))]
     if not todo:
         print("Všechno už je stažené.")
@@ -94,7 +94,7 @@ def cmd_new_voice(s: Settings, a: argparse.Namespace) -> None:
     print(f"Hlas {v.id} je založený, nahrávka je {report['verdict']}.")
     for f in report["findings"]:
         print(" -", f)
-    print(f"Další krok: uv run dabbidabb souhlas {v.id}")
+    print(f"Další krok: {command('souhlas', v.id)}")
 
 
 def _date(text: str) -> date | None:
@@ -142,7 +142,8 @@ def cmd_consent(s: Settings, a: argparse.Namespace) -> None:
     until = _until()
     note = _typed("Poznámka, třeba kde leží podepsaný souhlas (nemusí být): ")
     voices.grant(s, v, purposes, until, note)
-    print(f"Uloženo. Odvolání: uv run dabbidabb odvolat {v.id}")
+    print(f"Uloženo. Odvolat ho jde kdykoli: {command('odvolat', v.id)}")
+    print(f"Další krok: {command('dokoncit-hlas', v.id)}")
 
 
 def cmd_revoke(s: Settings, a: argparse.Namespace) -> None:
@@ -192,6 +193,12 @@ def cmd_say(s: Settings, a: argparse.Namespace) -> None:
     _show(result)
 
 
+def cmd_connect(_: Settings, a: argparse.Namespace) -> None:
+    path = connect_golem(Path(a.golem), Path(a.data), Path(a.engine), Path(a.modely), Path(a.nastroje))
+    load_settings()  # chybu v cestách nebo ve vlastním config.toml ukázat hned
+    print(f"Zapsáno do {path}.")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="dabbidabb", description="Vlastní hlasy, čtení textu a dabing na vlastním počítači.")
     sub = p.add_subparsers(required=True, metavar="příkaz")
@@ -227,6 +234,8 @@ def build_parser() -> argparse.ArgumentParser:
     add("rekni", cmd_say, "Přečte text uloženým hlasem", voice, *text,
         ("--kvalita", {"choices": list(speech.PRESETS), "default": "bezna"}),
         ("--model", {}), ("--nazev", {"default": ""}))  # fmt: skip
+    add("nastav", cmd_connect, "Zapíše cesty při instalaci z Golema",
+        *[(f"--{n}", {"required": True}) for n in ("golem", "data", "engine", "modely", "nastroje")])  # fmt: skip
     return p
 
 

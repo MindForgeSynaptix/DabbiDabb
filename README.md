@@ -107,7 +107,8 @@ popisuje [`config.example.toml`](config.example.toml), celý postup [návod](doc
 claude mcp add dabbidabb --scope user -- uv --directory "C:\DabbiDabb" run --no-dev dabbidabb-mcp
 ```
 
-Zapojení do Golema i půjčování grafické karty popisuje [Konektor a API](docs/08-mcp-a-api.md).
+**Golem** (novější než 1.5.1) si DabbiDabb nainstaluje sám v části *Moduly*. Ruční zapojení a půjčování grafické karty popisuje
+[Konektor a API](docs/08-mcp-a-api.md).
 
 Pak stačí napsat: *„Přečti mým hlasem tuhle pohádku…“* nebo *„Nadabuj mi do češtiny video D:\Videa\ukazka.mp4“*.
 Na dabing je potřeba ještě `uv run dabbidabb stahni dabing` (navíc asi 220 MB).

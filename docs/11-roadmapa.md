@@ -7,7 +7,7 @@ Každá fáze končí ověřením. Bez něj se nezačíná další.
 - [x] průzkum technologií, licencí a češtiny
 - [x] rozbor nahrávky a výběr ukázek
 - [x] program: čtení ve více průchodech, dabing, hlasy se souhlasem, MCP konektor, příkazová řádka
-- [x] 69 testů s náhradním enginem
+- [x] 71 testů s náhradním enginem
 - [x] dokumentace, šablony, dovednosti
 
 ## F1 První skutečný hlas
@@ -62,7 +62,7 @@ Engine a sada `rychly` jsou stažené a vyzkoušené, [výsledky](09-kvalita-a-t
 
 - [x] zvolit licenci programu (Apache-2.0)
 - [ ] okno: hlasy, čtení, dabing s časovou osou a poslechem jednotlivých kusů
-- [ ] balíček pro Obchod s moduly v Golemovi
+- [x] balíček pro Obchod s moduly v Golemovi
 - [ ] hlas pro Golema v reálném čase: vyzkoušet ZONOS3-Mini, Pokka a pocket-tts-czech
 
 ## F7 Navíc

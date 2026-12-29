@@ -12,7 +12,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-from dabbidabb.config import Settings
+from dabbidabb.config import Settings, command
 from dabbidabb.errors import DabbiError
 
 log = logging.getLogger(__name__)
@@ -87,7 +87,7 @@ def pick(role: str, s: Settings, model_id: str | None = None) -> Model:
     raise DabbiError(
         "MODEL_MISSING",
         f"Chybí model {all_[want].name} ({all_[want].size / 1e9:.2f} GB).",
-        f"Uživatel ho stáhne příkazem: uv run dabbidabb stahni {want}",
+        f"Uživatel ho stáhne příkazem: {command('stahni', want)}",
     )
 
 

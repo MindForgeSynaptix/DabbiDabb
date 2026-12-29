@@ -109,7 +109,7 @@ Dělá se ve fázi F2, rozhodne o výchozím modelu a jestli má RVC smysl. Trv�
 uv run pytest -q
 ```
 
-Je jich 69 a trvají asi minutu. Grafickou kartu ani modely nepotřebují.
+Je jich 71 a trvají asi minutu. Grafickou kartu ani modely nepotřebují.
 
 | Soubor | Hlídá |
 |---|---|

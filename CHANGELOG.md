@@ -1,5 +1,11 @@
 # Změny
 
+## 0.1.1 – 29. 12. 2026
+
+- Připraveno pro obchod s moduly v Golemovi: příkaz `nastav` zapíše cesty a půjčování grafické karty, vlastní `config.toml` má dál přednost.
+- Rady a další kroky obsahují úplný příkaz, který jde vložit do terminálu v kterékoli složce.
+- Nová volba `tools_dir`: ffmpeg nemusí být nainstalovaný v systému.
+
 ## 0.1.0 – 29. 12. 2026
 
 První veřejné vydání.

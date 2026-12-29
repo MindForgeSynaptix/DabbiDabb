@@ -123,7 +123,7 @@ a namluví. Zkoušej nejdřív na minutovém úryvku.
 
 ## 7. Připojení ke Golemovi a Claude Code
 
-Postup je v [08](08-mcp-a-api.md#připojení-ke-golemovi).
+Postup je v [08](08-mcp-a-api.md#ruční-připojení-ke-golemovi).
 
 ## 8. Když něco nejde
 

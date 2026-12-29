@@ -47,7 +47,7 @@ Podle ní se určí pauzy, síla i nálada. `?` u tázacího slova klesá, jinak
 1. `analyze_recording(path)`. Při verdiktu `špatná` řekni proč a co zlepšit, hlas nezakládej.
 2. Zeptej se na jméno hlasu a celé jméno člověka.
 3. `create_voice(name, owner, recording)`.
-4. Předej uživateli dva příkazy, má je spustit sám ve složce DabbiDabb: `uv run dabbidabb souhlas <id>` a `uv run dabbidabb dokoncit-hlas <id>`.
+4. Předej uživateli dva příkazy přesně tak, jak jsou v `next_step`, má je spustit sám v terminálu, jeden po druhém.
 5. Až napíše, že je hotovo, ověř to přes `list_voices`.
 
 ## Chyby

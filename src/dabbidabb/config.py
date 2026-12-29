@@ -1,6 +1,8 @@
-"""Nastavení: výchozí hodnoty → config.toml → proměnné DABBIDABB_DATA_DIR a DABBIDABB_CONFIG."""
+"""Nastavení: výchozí hodnoty → config.golem.toml (píše `nastav`) → config.toml → DABBIDABB_DATA_DIR a DABBIDABB_CONFIG."""
 
+import json
 import os
+import sys
 import tomllib
 from pathlib import Path
 from typing import Literal
@@ -39,6 +41,7 @@ class SpeechSettings(_Strict):
 class Settings(_Strict):
     data_dir: Path = Path("data")
     allowed_dirs: list[Path] = []
+    tools_dir: Path | None = None  # složka s ffmpeg a ffprobe, když nejsou v systému
     engine: EngineSettings = EngineSettings()
     speech: SpeechSettings = SpeechSettings()
 
@@ -55,12 +58,58 @@ class Settings(_Strict):
         return self.data_dir / "dabing"
 
 
-def load_settings() -> Settings:
-    path = Path(os.environ.get("DABBIDABB_CONFIG") or BASE_DIR / "config.toml")
+def command(*args: str) -> str:
+    """Příkaz pro uživatele, který jde vložit do terminálu v kterékoli složce."""
+    exe = Path(sys.executable).with_name("dabbidabb.exe")
+    if not exe.is_file():
+        return " ".join(["uv run dabbidabb", *args])
+    program = f'& "{exe}"' if " " in str(exe) else str(exe)
+    return " ".join([program, *args])
+
+
+def golem_program(root: Path) -> Path | None:
+    """Příkaz `golem`, který umí půjčit grafickou kartu: nainstalovaný, nebo sestavený ze zdrojů."""
+    return next((p for p in (root / "golem.exe", root / "target/release/golem.exe") if p.is_file()), None)
+
+
+def connect_golem(root: Path, data: Path, engine: Path, models: Path, tools: Path) -> Path:
+    """Zapíše cesty pro program nainstalovaný z Golema. Vlastní config.toml uživatele zůstane a má přednost."""
+
+    def q(p: Path) -> str:
+        return json.dumps(os.path.abspath(p).replace("\\", "/"), ensure_ascii=False)
+
+    lines = [
+        "# Píše příkaz `dabbidabb nastav`, při instalaci z Golema se přepíše. Vlastní volby patří do config.toml.",
+        f"data_dir = {q(data)}",
+        f"tools_dir = {q(tools)}",
+        "",
+        "[engine]",
+        f"exe = {q(engine / 'audiocpp_server.exe')}",
+        f"models_dir = {q(models)}",
+    ]
+    if golem := golem_program(root):
+        lines.append(f'wrapper = [{q(golem)}, "gpu", "run", "--kind", "sfx", "--vram", "{{vram}}", "--"]')
+    path = BASE_DIR / "config.golem.toml"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
+def _read(path: Path) -> dict:
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {}
+        return tomllib.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {}
+    except tomllib.TOMLDecodeError as e:
+        raise DabbiError("BAD_CONFIG", f"{path.name}: {e}", "Porovnej ho s config.example.toml.") from e
+
+
+def load_settings() -> Settings:
+    own = os.environ.get("DABBIDABB_CONFIG")
+    path = Path(own or BASE_DIR / "config.toml")
+    raw = {} if own else _read(BASE_DIR / "config.golem.toml")
+    for key, value in _read(path).items():
+        raw[key] = raw.get(key, {}) | value if isinstance(value, dict) else value
+    try:
         s = Settings(**raw)
-    except (tomllib.TOMLDecodeError, ValidationError) as e:
+    except ValidationError as e:
         raise DabbiError("BAD_CONFIG", f"{path.name}: {e}", "Porovnej ho s config.example.toml.") from e
     if env := os.environ.get("DABBIDABB_DATA_DIR"):
         s.data_dir = Path(env)
@@ -68,4 +117,8 @@ def load_settings() -> Settings:
     s.allowed_dirs = [BASE_DIR / p.expanduser() for p in s.allowed_dirs]
     s.engine.exe = BASE_DIR / s.engine.exe.expanduser()
     s.engine.models_dir = BASE_DIR / s.engine.models_dir.expanduser()
+    if s.tools_dir:
+        s.tools_dir = BASE_DIR / s.tools_dir.expanduser()
+        if str(s.tools_dir) not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = str(s.tools_dir) + os.pathsep + os.environ.get("PATH", "")
     return s

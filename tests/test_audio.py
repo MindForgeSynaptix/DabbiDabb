@@ -1,11 +1,14 @@
 import hashlib
+import os
+import sys
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import pytest
 from conftest import speechlike
 
-from dabbidabb import analyze, audio, catalog, voices
+from dabbidabb import analyze, audio, catalog, config, voices
 from dabbidabb.errors import DabbiError
 
 
@@ -109,3 +112,34 @@ def test_catalog_is_consistent():
     assert all(len(m.sha256) == 64 and m.size > 0 for m in all_.values())
     assert all(x in all_ for members in catalog.sets().values() for x in members)
     assert {"speech", "asr", "speaker", "separate", "diarize"} <= {all_[x].role for x in catalog.sets()["dabing"]}
+
+
+def test_golem_module_settings(tmp_path, monkeypatch):
+    """Instalace z Golema zapíše cesty a půjčení karty; config.toml uživatele má přednost a zůstane."""
+    golem, home = tmp_path / "Můj Golem", tmp_path / "program"
+    home.mkdir()
+    golem.mkdir()
+    (golem / "golem.exe").write_bytes(b"")
+    monkeypatch.setattr(config, "BASE_DIR", home)
+    monkeypatch.setenv("PATH", "C:/jinde")
+    for name in ("DABBIDABB_CONFIG", "DABBIDABB_DATA_DIR"):
+        monkeypatch.delenv(name, raising=False)
+    places = [golem / "data" / "dabbidabb", home / ".." / "engine", home / ".." / "models", golem / "tools"]
+    config.connect_golem(golem, *places)
+    s = config.load_settings()
+    assert s.data_dir == golem / "data" / "dabbidabb" and s.engine.exe == tmp_path / "engine" / "audiocpp_server.exe"
+    assert Path(s.engine.wrapper[0]) == golem / "golem.exe" and "{vram}" in s.engine.wrapper
+    assert os.environ["PATH"].split(os.pathsep)[0] == str(golem / "tools")
+    (home / "config.toml").write_text("[engine]\nthreads = 3\n", encoding="utf-8")
+    config.connect_golem(tmp_path / "bez-programu", *places)
+    s = config.load_settings()
+    assert s.engine.threads == 3 and s.engine.wrapper == [] and s.engine.models_dir == tmp_path / "models"
+
+
+def test_commands_for_the_user_work_from_any_folder(tmp_path, monkeypatch):
+    scripts = tmp_path / "s mezerou"
+    scripts.mkdir()
+    monkeypatch.setattr(sys, "executable", str(scripts / "python.exe"))
+    assert config.command("stav") == "uv run dabbidabb stav"
+    (scripts / "dabbidabb.exe").write_bytes(b"")
+    assert config.command("souhlas", "vypravec") == f'& "{scripts / "dabbidabb.exe"}" souhlas vypravec'

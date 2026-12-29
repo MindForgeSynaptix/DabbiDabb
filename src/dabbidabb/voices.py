@@ -9,7 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 
 from dabbidabb import analyze, audio
-from dabbidabb.config import Settings
+from dabbidabb.config import Settings, command
 from dabbidabb.errors import DabbiError
 
 _LOCK = threading.Lock()
@@ -82,7 +82,7 @@ def require_consent(v: Voice) -> None:
         return
     reason = {"missing": "chybí souhlas", "revoked": "souhlas byl odvolán", "granted": "souhlas vypršel"}[c.status]
     raise DabbiError("NO_CONSENT", f"Hlas {v.name} zatím nejde použít: {reason} ({v.owner}).",
-                     f"Souhlas potvrzuje jen uživatel v terminálu: uv run dabbidabb souhlas {v.id}")  # fmt: skip
+                     f"Souhlas potvrzuje jen uživatel v terminálu: {command('souhlas', v.id)}")  # fmt: skip
 
 
 def is_example_name(owner: str) -> bool:
@@ -101,7 +101,7 @@ def create(s: Settings, name: str, owner: str, recording: Path, language: str = 
     with _LOCK:
         if (folder(s, v) / "hlas.json").exists():
             raise DabbiError("VOICE_EXISTS", f"Hlas {v.id} už je uložený, znovu ho zakládat nemusíš.",
-                             f"Chybí-li souhlas, pokračuj: uv run dabbidabb souhlas {v.id}. Jinak zvol jiné jméno.")  # fmt: skip
+                             f"Chybí-li souhlas, pokračuj: {command('souhlas', v.id)} – jinak zvol jiné jméno.")  # fmt: skip
         report = analyze.analyze(recording)
         if not report["references"]:
             raise DabbiError("BAD_RECORDING", " ".join(report["findings"]), "Jak nahrávat: docs/06-nahravani.md")

@@ -29,6 +29,7 @@
 
 # Místní nastavení a tajné údaje
 /config.toml
+/config.golem.toml
 .env
 CLAUDE.local.md
 .claude/settings.local.json

@@ -13,7 +13,7 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from dabbidabb import __version__, analyze, audio, catalog, dubbing, engine, speech, voices
-from dabbidabb.config import load_settings
+from dabbidabb.config import command, load_settings
 from dabbidabb.errors import DabbiError
 from dabbidabb.jobs import Job, JobManager
 from dabbidabb.prosody import Kind, chunks, plan
@@ -97,7 +97,7 @@ async def status() -> dict[str, Any]:
             "free_vram_mib": engine.free_vram_mib(), "default_model": s.speech.model,
             "models": [{"id": m.id, "role": m.role, "license": m.license, "commercial": m.commercial} for m in have],
             "voices": len(voices.list_all(s)), "missing": missing,
-            "user_command": "uv run dabbidabb stahni " + " ".join(download) if download else None,
+            "user_command": command("stahni", *download) if download else None,
             "data_folder": str(s.data_dir),
         }  # fmt: skip
 
@@ -146,7 +146,8 @@ async def create_voice(
         v, report = voices.create(s, name, owner, audio.local_file(recording, s, audio.AUDIO), language)
         return {"voice": v.id, "verdict": report["verdict"], "findings": report["findings"],
                 "styles": [c.style for c in v.clips], "consent": v.consent.status,
-                "next_step": f"Ask the user to run in a terminal: uv run dabbidabb souhlas {v.id}"}  # fmt: skip
+                "next_step": "Ask the user to run these two commands in a terminal, one after the other: "
+                f"{command('souhlas', v.id)} and then {command('dokoncit-hlas', v.id)}"}  # fmt: skip
 
     return await _call(work)
 

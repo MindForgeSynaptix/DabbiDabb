@@ -20,7 +20,7 @@ from filelock import FileLock, Timeout
 
 from dabbidabb import audio
 from dabbidabb.catalog import Model
-from dabbidabb.config import Settings
+from dabbidabb.config import Settings, command
 from dabbidabb.errors import DabbiError
 
 log = logging.getLogger(__name__)
@@ -105,7 +105,7 @@ class Engine:
         cfg = self.s.engine
         if not cfg.exe.is_file():
             raise DabbiError("ENGINE_MISSING", f"Chybí program {cfg.exe.name}.",
-                             "Uživatel ho stáhne příkazem: uv run dabbidabb stahni engine")  # fmt: skip
+                             f"Uživatel ho stáhne příkazem: {command('stahni', 'engine')}")  # fmt: skip
         need = max(m.vram_mib for m in self.models)
         free = free_vram_mib() if cfg.backend == "cuda" else None
         if free is not None and free < need and not cfg.wrapper:

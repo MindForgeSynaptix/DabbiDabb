@@ -2,6 +2,7 @@
 # Relativní cesty platí od složky programu.
 
 data_dir = "data"            # hlasy, výstupy a dabingové projekty
+# tools_dir = "C:/ffmpeg/bin"  # složka s ffmpeg a ffprobe, když nejsou v systému
 # allowed_dirs = ["D:/Videa"] # když vyplníš, agent smí číst nahrávky a videa jen odsud (a z data_dir)
 
 [engine]
