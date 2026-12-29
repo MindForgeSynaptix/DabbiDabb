@@ -1,0 +1,163 @@
+# Modely, které DabbiDabb zná. Soubory leží v models/<file>, stahuje je `dabbidabb stahni`.
+# Otisky SHA-256 a velikosti jsou z Hugging Face a GitHubu k 28. 12. 2026.
+# vram_mib je ODHAD (velikost vah + rezerva), pokud u něj není „změřeno“ (docs/11-roadmapa.md, F1).
+
+[engine]
+version = "0.9.9"
+license = "Apache-2.0"
+
+[[engine.file]]
+url = "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.9/audio-v0.9.9-bin-windows-x64-cuda13.3.zip"
+size = 289479192
+sha256 = "fa125a53e4218e71927d7aaa2e879e0c619fa911a4f56adf2c680632992cd3f0"
+
+[[engine.file]]
+url = "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.9/audio-v0.9.9-cudart-windows-x64-cuda13.3.zip"
+size = 575457454
+sha256 = "a93baa4b3807e32eac5aa7024fbaff2a7a4091d1b65cfac15b84e91382375c89"
+
+# ---- řeč s naklonovaným hlasem ----
+[models.omnivoice]
+role = "speech"
+name = "OmniVoice"
+family = "omnivoice"
+task = "clon"
+file = "OmniVoice-GGUF/omnivoice-q8_0.gguf"
+size = 1350296096
+sha256 = "0e5a721edd1b08d9067ef66f40ded609a6b14f5a8445c703f9869736cabd350a"
+vram_mib = 3000                  # změřeno 2810
+license = "CC-BY-NC (váhy), Apache-2.0 (kód)"
+commercial = false
+language_tag = "code"
+uses_reference_text = true
+supports_duration = true
+
+[models.moss-local]
+role = "speech"
+name = "MOSS-TTS-Local v1.5"
+family = "moss_tts_local"
+task = "clon"
+file = "MOSS-TTS-Local-v1.5-GGUF/moss-tts-local-v1.5-q8_0.gguf"
+size = 7512224256
+sha256 = "d465210814e60cc09224b33bf272bde519c871dda76997a8c17aed4878d1ba9a"
+vram_mib = 7600                  # změřeno 7640, na 8GB kartě přetéká a je pomalý
+license = "Apache-2.0"
+commercial = true
+language_tag = "name"            # chce celé jméno jazyka („Czech“), ne kód
+pause_tag = "[pause {s:.1f}s]"
+session_options = { "moss_tts_local.weight_type" = "q8_0" }   # úspornější typy engine 0.9.9 odmítá
+
+[models.higgs3]
+role = "speech"
+name = "Higgs TTS 3 4B"
+family = "higgs_audio_tts"
+task = "clon"
+file = "Higgs-Audio-v3-TTS-4B-GGUF/higgs-audio-v3-tts-4b-q8_0.gguf"
+size = 5095359136
+sha256 = "cfa5cc01adcd199dfcf1baf0f610aa474cda83418fd1802aa6defa82d956a0e4"
+vram_mib = 6500
+license = "Boson Higgs (nekomerční; tvůrci obsahu zdarma s uvedením „Boson AI's Higgs Audio“)"
+commercial = false
+uses_reference_text = true
+[models.higgs3.style_tags]
+character = "<|prosody:expressive_high|>"
+question = "<|emotion:confusion|>"
+exclaim = "<|emotion:enthusiasm|>"
+shock = "<|emotion:surprise|>"
+fade = "<|emotion:contemplation|>"
+
+# ---- převod barvy hlasu ----
+[models.rvc]
+role = "convert"
+name = "RVC"
+family = "rvc"
+task = "vc"
+file = "RVC-GGUF/rvc-f16.gguf"
+size = 1260187648
+sha256 = "09bd8f233e7ae82697826513c94d754c3904e58e30ad503b83437defccf99a72"
+vram_mib = 2500
+license = "MIT (základ); přibalené hlasy mají nejasnou licenci, nepoužívají se"
+commercial = true
+
+[models.seed-vc]
+role = "convert"
+name = "Seed-VC"
+family = "seed_vc"
+task = "vc"
+file = "SeedVC-MLX-GGUF/seed-vc-mlx-q8_0.gguf"
+size = 3120809440
+sha256 = "17aaccb16e230a5b105187b7bccf3a67ec9899047cddac255c335c73091a88c8"
+vram_mib = 4500
+license = "GPL-3.0"
+commercial = true
+
+# ---- kontrola výsledku ----
+[models.parakeet]
+role = "asr"
+name = "Parakeet TDT 0.6B v3"
+family = "parakeet_tdt"
+task = "asr"
+file = "Parakeet-TDT-0.6B-v3-GGUF/parakeet-tdt-0.6b-v3-q8_0.gguf"
+size = 915735472
+sha256 = "50d4acd0c99b71cd16a8521c3ffc14aa95fc7363b85df8e7cb5dae0c6c5c1b06"
+vram_mib = 2000                  # změřeno 1910
+license = "CC-BY-4.0"
+commercial = true
+
+[models.wespeaker]
+role = "speaker"
+name = "WeSpeaker ResNet34-LM"
+family = "wespeaker"
+task = "spk"
+file = "WeSpeaker-ResNet34-LM-GGUF/wespeaker-resnet34-lm-f32.gguf"
+size = 26530432
+sha256 = "33d838bfaf023b980e93ad898b51f98c4dc51e59dc1a40b11c23449310a693b3"
+vram_mib = 300                   # změřeno 260
+license = "CC-BY-4.0"
+commercial = true
+
+# ---- příprava nahrávek a dabing ----
+[models.mossformer2]
+role = "clean"
+name = "MossFormer2 SE 48k"
+family = "mossformer2"
+task = "s2s"
+file = "MossFormer2-GGUF/mossformer2-se-48k-f32.gguf"
+size = 221204900
+sha256 = "5bf9c8bfc1b08a0c7a655a3cbd408967f0c807ad8cab3a3365cad5b8f743246c"
+vram_mib = 1500
+license = "Apache-2.0"
+commercial = true
+
+[models.dbs]
+role = "separate"
+name = "DBS (řeč, hudba, efekty)"
+family = "dbs"
+task = "sep"
+file = "DBS-GGUF/dbs-bsrnn-dnr-f32.gguf"
+size = 18912928
+sha256 = "71fb7e90bda319abdcccd40d25e6a1d37db9dbf30d39a328e98e1028850799d4"
+vram_mib = 1500
+license = "Apache-2.0"
+commercial = true
+
+[models.nemotron-diar]
+role = "diarize"
+name = "Nemotron 3 Diarization"
+family = "nemotron_3_diar"
+task = "diar"
+repo = "audio-cpp/Nemotron-3-Diarization-GGUF"
+revision = "647d39feaa0e91dca5ce355a95403837b76dff56"
+file = "Nemotron-3-Diarization-GGUF/nemotron-3-diarization-bf16.gguf"
+size = 198720928
+sha256 = "84f6f0f12b9ecf2615548427e884534a72fedbca32d00872d95c0f72a078c953"
+vram_mib = 1000
+license = "OpenMDW-1.1"
+commercial = true
+
+# ---- sady ke stažení ----
+[sets]
+rychly = ["omnivoice", "parakeet", "wespeaker"]          # výchozí na 8GB kartě, jen pro osobní použití
+hlas = ["moss-local", "parakeet", "wespeaker"]           # i komerčně; rozumně běží až na kartě s 12 GB
+kvalita = ["omnivoice", "rvc", "mossformer2", "parakeet", "wespeaker"]
+dabing = ["omnivoice", "dbs", "nemotron-diar", "parakeet", "wespeaker"]

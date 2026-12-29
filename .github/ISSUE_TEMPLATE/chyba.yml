@@ -1,0 +1,25 @@
+name: Chyba
+description: Něco nefunguje
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Nahrávky hlasu, soubor `hlas.json` ani jména lidí sem nevkládejte, stránka je veřejná.
+  - type: textarea
+    id: what
+    attributes:
+      label: Co se stalo
+      description: Příkaz nebo nástroj a celá chybová zpráva. Když je kódem ENGINE_FAILED, přidejte konec souboru `data\engine.log`.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Stav programu
+      description: Výstup příkazu `uv run dabbidabb stav`. Jména hlasů a cesty se jmény před vložením smažte.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Verze programu
+      placeholder: 0.1.0

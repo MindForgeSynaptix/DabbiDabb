@@ -1,0 +1,7 @@
+DabbiDabb – vlastní hlasy, čtení textu a dabing videí na vlastním počítači
+Copyright 2026 MindForgeSynaptix
+
+Licencováno pod Apache License, Version 2.0 (viz soubor LICENSE).
+
+Engine audio.cpp a modely nejsou součástí programu. Stahují se až na příkaz uživatele
+z úložišť jejich autorů a mají vlastní licence, přehled je v docs/02-technologie.md.

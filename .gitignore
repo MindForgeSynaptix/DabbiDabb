@@ -1,0 +1,41 @@
+# Hlasy lidí, podklady a výsledky nikdy do gitu
+/Hlas/
+/Intonace/
+/data/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.wma
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.avi
+
+# Natrénované hlasy, stažené programy a modely
+/engine/
+/models/
+*.pth
+*.pt
+*.index
+*.gguf
+*.onnx
+*.safetensors
+*.zip
+
+# Místní nastavení a tajné údaje
+/config.toml
+.env
+CLAUDE.local.md
+.claude/settings.local.json
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/

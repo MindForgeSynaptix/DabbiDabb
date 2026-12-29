@@ -1,0 +1,22 @@
+# Nastavení DabbiDabb. Zkopíruj jako config.toml a uprav; co neuvedeš, má výchozí hodnotu.
+# Relativní cesty platí od složky programu.
+
+data_dir = "data"            # hlasy, výstupy a dabingové projekty
+# allowed_dirs = ["D:/Videa"] # když vyplníš, agent smí číst nahrávky a videa jen odsud (a z data_dir)
+
+[engine]
+exe = "engine/audiocpp_server.exe"
+models_dir = "models"
+backend = "cuda"             # cuda | vulkan | cpu
+threads = 6
+max_loaded_models = 2        # kolik modelů smí být v paměti naráz; na 8 GB kartě nech 2, při nedostatku 1
+start_timeout_s = 60
+request_timeout_s = 1800
+# Když na stejné kartě běží Golem, půjčí si ji od něj; bez Golema stačí volná karta. {vram} doplní DabbiDabb.
+# wrapper = ["C:/Golem/target/release/golem.exe", "gpu", "run", "--kind", "sfx", "--vram", "{vram}", "--"]
+
+[speech]
+model = "omnivoice"          # který model mluví: moss-local | omnivoice | higgs3 (viz docs/02-technologie.md)
+max_cer = 0.10               # nejvyšší podíl chybných znaků po zpětném přepisu
+min_similarity = 0.55        # výchozí podobnost hlasu; po založení hlasu ji zpřesni (docs/09-kvalita-a-testy.md)
+loudness_lufs = -16.0        # audioknihy a podcasty; dabing videa používá -16 také, televize -23
