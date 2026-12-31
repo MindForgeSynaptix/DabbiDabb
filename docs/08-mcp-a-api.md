@@ -65,7 +65,7 @@ návratu modelu.
 
 ### Obchod s moduly
 
-Novější Golem (po verzi 1.5.1) nainstaluje DabbiDabb sám: **Moduly → DabbiDabb → Nainstalovat**, nebo `golem module install dabbidabb`.
+Golem 1.6.0 a novější nainstaluje DabbiDabb sám: **Moduly → DabbiDabb → Nainstalovat**, nebo `golem module install dabbidabb`.
 Stáhne program, engine, modely pro čtení i dabing a ffmpeg do `data\modules`, do systému nic nepřidá. Cesty a půjčování
 karty zapíše příkazem `dabbidabb nastav` do `config.golem.toml`; vlastní volby patří do `config.toml`, ten má přednost.
 Hlasy a výsledky jsou v `data\dabbidabb` ve složce Golema a odebrání modulu přežijí. Příkaz pro souhlas dostaneš od Golema
